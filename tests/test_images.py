@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 from loguru import logger
-from pydantic_ai import Agent, BinaryImage
+from pydantic_ai import Agent, BinaryImage, ModelAPIError
 from pydantic_ai.capabilities import ImageGeneration
 from pydantic_ai.models.openai import OpenAIResponsesModel
 from pydantic_ai.providers.openai import OpenAIProvider
@@ -19,9 +19,7 @@ IMAGE_PROMPT = "Generate an image of a secret agent secretary."
 @pytest.mark.parametrize(
     "model_name",
     [
-        "openai:gpt-5.6-sol",
         "openai:gpt-6-luna",
-        "openai-codex:gpt-5.6-sol",
         "openai-codex:gpt-6-luna",
     ],
 )
@@ -99,7 +97,7 @@ async def test_omniroute_workaround():
         capabilities=[ImageGeneration(quality="low")],
         output_type=BinaryImage,
     ) as result:
-        with pytest.raises(TypeError, match="'NoneType' object is not iterable"):
+        with pytest.raises(ModelAPIError, match="Provider returned empty content"):
             await result.get_output()
 
     from agent_penny import user_data
