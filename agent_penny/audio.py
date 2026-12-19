@@ -1,6 +1,5 @@
 import asyncio
 import os
-import sys
 import wave
 from functools import cache
 from io import BytesIO
@@ -9,14 +8,12 @@ from pathlib import Path
 import logfire
 import numpy
 import torch
-import torchaudio  # type: ignore[import-untyped]
+from av import AudioFrame, AudioResampler
 from faster_whisper import WhisperModel  # type: ignore[import-untyped]
 from loguru import logger
-from piper import PiperVoice
-from piper.download_voices import download_voice
+from piper_tts import PiperVoice
+from piper_tts.download_voices import download_voice
 from silero_vad import VADIterator, load_silero_vad  # type: ignore[import-untyped]
-from torchaudio.transforms import Resample  # type: ignore[import-untyped]
-from torchcodec.encoders import AudioEncoder  # type: ignore[import-untyped]
 
 
 @cache
@@ -48,15 +45,12 @@ def startup():
 
 class StreamingTranscriber:
     def __init__(self, sample_rate: int) -> None:
-        vad = load_silero_vad()
+        vad = load_silero_vad(onnx=True)
         self.vad_iterator = VADIterator(vad, sampling_rate=16000)
         self.buffer = BytesIO()
         self.sample_rate = sample_rate
-        self.resample = (
-            Resample(sample_rate, 16000)
-            if sample_rate != 16000
-            else lambda audio: audio
-        )
+        self.resampler = AudioResampler(format="flt", layout="mono", rate=16000)
+        self.vad_remainder = torch.empty(0, dtype=torch.float32)
 
     def pcm_to_wave(self, pcm: bytes) -> BytesIO:
         wave_buffer = BytesIO()
@@ -69,13 +63,18 @@ class StreamingTranscriber:
         return wave_buffer
 
     async def add_chunk(self, chunk: bytes) -> str | None:
-        audio, _ = torchaudio.load(self.pcm_to_wave(chunk))
-        audio = self.resample(audio)
-
         triggered = self.vad_iterator.triggered
-        for vad_chunk in torch.split(audio[0], 512):
-            # TODO: if the last VAD chunk is too short, carry it over to the next chunk to analyze
-            if len(vad_chunk) == 512:
+        if chunk:
+            pcm = numpy.frombuffer(chunk, dtype="<i2").astype(numpy.int16, copy=False)
+            frames = self.resampler.resample(_audio_frame(pcm, "s16", self.sample_rate))
+            samples = torch.cat(
+                [self.vad_remainder]
+                + [torch.from_numpy(frame.to_ndarray().ravel()) for frame in frames]
+            )
+            complete_samples = samples.numel() // 512 * 512
+            self.vad_remainder = samples[complete_samples:].clone()
+
+            for vad_chunk in samples[:complete_samples].reshape(-1, 512):
                 vad_result = self.vad_iterator(vad_chunk)
                 if self.vad_iterator.triggered:
                     triggered = True
@@ -117,27 +116,26 @@ class StreamingTranscriber:
         return text if text else None
 
 
-@cache
-def get_resampler(orig_freq: int, new_freq: int):
-    return Resample(orig_freq, new_freq)
+def _audio_frame(samples: numpy.ndarray, format: str, sample_rate: int) -> AudioFrame:
+    frame = AudioFrame.from_ndarray(
+        samples.reshape(1, -1), format=format, layout="mono"
+    )
+    frame.sample_rate = sample_rate
+    return frame
 
 
 @logfire.instrument()
-def text_to_speech(text: str, sample_rate=16000):
+def text_to_speech(text: str, sample_rate: int = 16000) -> bytes:
     voice = piper_model()
+    chunks = [chunk.audio_float_array for chunk in voice.synthesize(text)]
+    if not chunks:
+        return b""
 
-    resampler = get_resampler(voice.config.sample_rate, sample_rate)
+    samples = numpy.concatenate(chunks)
 
-    sound = numpy.concatenate(
-        [chunk.audio_float_array for chunk in voice.synthesize(text)]
+    frame = _audio_frame(samples, "flt", voice.config.sample_rate)
+    resampler = AudioResampler(format="s16", layout="mono", rate=sample_rate)
+    frames = resampler.resample(frame) + resampler.resample(None)
+    return b"".join(
+        frame.to_ndarray().astype("<i2", copy=False).tobytes() for frame in frames
     )
-
-    # Convert the audio tensor from 24000HZ to 16000HZ
-    # Then load the data as bytes
-    buffer = BytesIO()
-    audio = resampler(torch.from_numpy(sound))
-    AudioEncoder(audio, sample_rate=sample_rate).to_file_like(buffer, "wav")
-
-    buffer.seek(0)
-    with wave.open(buffer, "rb") as f:
-        return f.readframes(sys.maxsize)

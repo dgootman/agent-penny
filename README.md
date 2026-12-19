@@ -104,13 +104,7 @@ For other OAuth providers, check out the [Chainlit OAuth docs](https://docs.chai
     cd agent-penny
     ```
 
-2. Install system dependencies:
-    - Install FFmpeg (required for voice features):
-      - macOS: `brew install ffmpeg`
-      - Ubuntu/Debian: `sudo apt update && sudo apt install ffmpeg`
-      - CentOS/RHEL: `sudo yum install ffmpeg`
-
-3. Create a virtual environment and install the Python dependencies using `uv`:
+2. Create a virtual environment and install the Python dependencies using `uv`:
 
     ```bash
     uv venv

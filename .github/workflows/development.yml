@@ -19,11 +19,6 @@ jobs:
     steps:
     - uses: actions/checkout@v6
 
-    - name: Setup FFmpeg
-      run: |
-        sudo apt update
-        sudo apt install -y ffmpeg
-
     - name: Set up Python
       uses: actions/setup-python@v6
       with:

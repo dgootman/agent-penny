@@ -8,10 +8,6 @@ WORKDIR /app
 # Omit development dependencies
 ENV UV_NO_DEV=1
 
-# Install binary dependencies
-# ffmpeg is required by torchcodec, which is used by silero_vad to decode audio
-RUN apt update && apt install -y ffmpeg && apt clean
-
 # Install Python dependencies
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
