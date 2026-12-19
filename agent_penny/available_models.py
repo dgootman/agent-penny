@@ -43,25 +43,29 @@ AVAILABLE_MODELS_BY_PROVIDER = {
         "google:gemini-2.5-pro",
         "google:gemini-2.5-flash",
     ),
-    "openai": (  # https://developers.openai.com/api/docs/models/all
-        "openai:gpt-6.2-astra",
+    "openai": (  # https://developers.openai.com/api/docs/models/all and https://developers.openai.com/api/docs/pricing
+        # Latest
+        "openai:gpt-6.3-astra",
         "openai:gpt-6.2-sol",
-        "openai:gpt-6-astra",
-        "openai:gpt-6.1-sol",
         "openai:gpt-6.1-terra",
+        "openai:gpt-6-luna",
+        # Previous
+        "openai:gpt-6.2-astra",
+        "openai:gpt-6.1-sol",
         "openai:gpt-6-astra",
         "openai:gpt-6-sol",
-        "openai:gpt-6-luna",
     ),
-    "openai-codex": (  # https://developers.openai.com/api/docs/models/all
-        "openai-codex:gpt-6.2-astra",
+    "openai-codex": (  # https://developers.openai.com/api/docs/models/all and https://developers.openai.com/api/docs/pricing
+        # Latest
+        "openai-codex:gpt-6.3-astra",
         "openai-codex:gpt-6.2-sol",
-        "openai-codex:gpt-6-astra",
-        "openai-codex:gpt-6.1-sol",
         "openai-codex:gpt-6.1-terra",
+        "openai-codex:gpt-6-luna",
+        # Previous
+        "openai-codex:gpt-6.2-astra",
+        "openai-codex:gpt-6.1-sol",
         "openai-codex:gpt-6-astra",
         "openai-codex:gpt-6-sol",
-        "openai-codex:gpt-6-luna",
     ),
 }
 
