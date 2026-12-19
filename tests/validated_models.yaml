@@ -78,6 +78,12 @@
   last_tested: '2026-09-24'
 - model: openai-codex:gpt-6.1-sol
   last_tested: '2026-10-11'
+- model: openai-codex:gpt-6.1-terra
+  last_tested: '2026-11-21'
+- model: openai-codex:gpt-6.2-astra
+  last_tested: '2026-11-21'
+- model: openai-codex:gpt-6.2-sol
+  last_tested: '2026-11-21'
 - model: openai:gpt-5.4
   last_tested: '2026-07-25'
 - model: openai:gpt-5.4-mini
@@ -100,3 +106,9 @@
   last_tested: '2026-09-24'
 - model: openai:gpt-6.1-sol
   last_tested: '2026-10-11'
+- model: openai:gpt-6.1-terra
+  last_tested: '2026-11-21'
+- model: openai:gpt-6.2-astra
+  last_tested: '2026-11-21'
+- model: openai:gpt-6.2-sol
+  last_tested: '2026-11-21'

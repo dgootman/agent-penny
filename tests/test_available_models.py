@@ -43,7 +43,6 @@ MODELS_WITH_CONTEXT_WINDOW = tuple(
 )
 
 
-@pytest.mark.available_models
 @pytest.mark.asyncio
 @pytest.mark.parametrize("model_name", AVAILABLE_MODELS)
 async def test_available_models(model_name: str):
