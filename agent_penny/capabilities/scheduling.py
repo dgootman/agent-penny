@@ -179,7 +179,7 @@ async def run(user_id: str, job_name: str):
             execution.finish("failed", e)
             job.last_execution = execution
             _save_job(job)
-        raise e
+        raise
 
 
 def _thread(user_id, job_name):
@@ -221,7 +221,7 @@ def startup():
 
     logger.info("Scheduler started")
 
-    for user_dir in user_data.users_dir.iterdir():
+    for user_dir in user_data.users_dir.glob("*"):
         # HACK: Scheduling has an implicit dependency on user persistence in the data layer
         if not (user_dir / "user.json").exists():
             continue

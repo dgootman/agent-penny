@@ -65,7 +65,7 @@ class SkillsCapability(AbstractCapability[Any]):
             loop = cl.context.loop
         except ChainlitContextException as e:
             logger.debug("Chainlit isn't running", e)
-            return None
+            return
 
         skill_catalog = self.list_skills()
 

@@ -19,7 +19,7 @@ async def test_codex_agent(capsys: pytest.CaptureFixture[str]):
     from agent_penny.models.codex import CodexOpenAIResponsesModel
 
     async def emit_mock(event: str, data: Any):
-        logger.debug(f"Event emitted: {dict(event=event, data=data)}")
+        logger.debug(f"Event emitted: { {'event': event, 'data': data} }")
         if event == "new_message":
             output: str = data["output"]
             if output.startswith("To continue, follow these steps:"):

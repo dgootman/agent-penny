@@ -1,9 +1,10 @@
+import asyncio
 import base64
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from textwrap import dedent
-from typing import Any, Dict, Optional, override
+from typing import Any, override
 
 import chainlit as cl
 import httpx
@@ -52,18 +53,18 @@ class AuthError(RuntimeError):
 # =============================================================================
 
 
-def _load_provider_state() -> Optional[Dict[str, Any]]:
+def _load_provider_state() -> dict[str, Any] | None:
     codex_auth = user_data.load("codex_auth.json")
     if not codex_auth:
         return None
     return json.loads(codex_auth)
 
 
-def _save_provider_state(state: Dict[str, Any]):
+def _save_provider_state(state: dict[str, Any]):
     user_data.save("codex_auth.json", json.dumps(state))
 
 
-def _decode_jwt_claims(token: Any) -> Dict[str, Any]:
+def _decode_jwt_claims(token: Any) -> dict[str, Any]:
     if not isinstance(token, str) or token.count(".") != 2:
         return {}
     payload = token.split(".")[1]
@@ -84,7 +85,7 @@ def _codex_access_token_is_expiring(access_token: Any, skew_seconds: int) -> boo
     return float(exp) <= (time.time() + max(0, int(skew_seconds)))
 
 
-def _read_codex_tokens(*, _lock: bool = True) -> Dict[str, Any]:
+def _read_codex_tokens(*, _lock: bool = True) -> dict[str, Any]:
     """Read Codex OAuth tokens from Hermes auth store (~/.hermes/auth.json).
 
     Returns dict with 'tokens' (access_token, refresh_token) and 'last_refresh'.
@@ -128,10 +129,10 @@ def _read_codex_tokens(*, _lock: bool = True) -> Dict[str, Any]:
     }
 
 
-def _save_codex_tokens(tokens: Dict[str, str], last_refresh: str | None = None) -> None:
+def _save_codex_tokens(tokens: dict[str, str], last_refresh: str | None = None) -> None:
     """Save Codex OAuth tokens to Hermes auth store (${DATA_DIR}/{user}/codex_auth.json)."""
     if last_refresh is None:
-        last_refresh = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        last_refresh = datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
     state = _load_provider_state() or {}
     state["tokens"] = tokens
@@ -145,7 +146,7 @@ async def refresh_codex_oauth_pure(
     refresh_token: str,
     *,
     timeout_seconds: float = 20.0,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Refresh Codex OAuth tokens without mutating Hermes auth state."""
     del (
         access_token
@@ -195,7 +196,8 @@ async def refresh_codex_oauth_pure(
                     if isinstance(err_desc, str) and err_desc.strip():
                         message = f"Codex token refresh failed: {err_desc.strip()}"
         except Exception:
-            pass
+            logger.opt(exception=True).warning("Failed to read error")
+
         if code in {"invalid_grant", "invalid_token", "invalid_request"}:
             relogin_required = True
         if code == "refresh_token_reused":
@@ -240,7 +242,7 @@ async def refresh_codex_oauth_pure(
     updated = {
         "access_token": refreshed_access.strip(),
         "refresh_token": refresh_token.strip(),
-        "last_refresh": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "last_refresh": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
     }
     next_refresh = refresh_payload.get("refresh_token")
     if isinstance(next_refresh, str) and next_refresh.strip():
@@ -249,9 +251,9 @@ async def refresh_codex_oauth_pure(
 
 
 async def _refresh_codex_auth_tokens(
-    tokens: Dict[str, str],
+    tokens: dict[str, str],
     timeout_seconds: float,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Refresh Codex access token using the refresh token.
 
     Saves the new tokens to Hermes auth store automatically.
@@ -274,7 +276,7 @@ async def resolve_codex_runtime_credentials(
     force_refresh: bool = False,
     refresh_if_expiring: bool = True,
     refresh_skew_seconds: int = CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Resolve runtime credentials from Hermes's own Codex token store."""
     data = _read_codex_tokens()
     tokens = dict(data["tokens"])
@@ -401,7 +403,7 @@ async def _codex_device_code_login() -> dict[str, Any]:
 
     async with httpx.AsyncClient(timeout=httpx.Timeout(15.0)) as client:
         while _time.monotonic() - start < max_wait:
-            _time.sleep(poll_interval)
+            await asyncio.sleep(poll_interval)
             poll_resp = await client.post(
                 f"{issuer}/api/accounts/deviceauth/token",
                 json={"device_auth_id": device_auth_id, "user_code": user_code},
@@ -479,7 +481,7 @@ async def _codex_device_code_login() -> dict[str, Any]:
             "refresh_token": refresh_token,
         },
         "base_url": base_url,
-        "last_refresh": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "last_refresh": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "auth_mode": "chatgpt",
         "source": "device-code",
     }
@@ -498,9 +500,9 @@ class CodexAsyncResponses(AsyncResponses):
     async def create(
         self,
         *,
-        instructions: Optional[str] | Omit = omit,
-        store: Optional[bool] | Omit = omit,
-        max_output_tokens: Optional[int] | Omit = omit,
+        instructions: str | Omit | None = omit,
+        store: bool | Omit | None = omit,
+        max_output_tokens: int | Omit | None = omit,
         **kwargs,
     ):
         if not instructions or instructions == omit:

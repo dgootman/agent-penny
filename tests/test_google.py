@@ -146,7 +146,7 @@ def test_calendar_create_event(
     event = provider.calendar_create_event(create_request)
 
     try:
-        assert event
+        assert event is not None
         ta = TypeAdapter(CalendarEvent)
         ta.validate_python(event)
     finally:
@@ -173,7 +173,7 @@ def test_calendar_update_event(provider: GoogleProvider):
         }
     )
 
-    assert event
+    assert event is not None
     ta = TypeAdapter(CalendarEvent)
     ta.validate_python(event)
 
@@ -215,7 +215,7 @@ def draft_id() -> str:
 def test_email_get_draft(provider: GoogleProvider, draft_id: str):
     draft = provider.email_get_draft(draft_id)
 
-    assert draft
+    assert draft is not None
 
     logger.debug("Draft", draft=draft)
 
@@ -236,7 +236,7 @@ def test_email_update_draft(provider: GoogleProvider, draft_id: str):
         },
     )
 
-    assert draft
+    assert draft is not None
 
     logger.debug("Updated draft", draft=draft)
 
@@ -285,4 +285,3 @@ def test_email_drafts(provider: GoogleProvider):
     finally:
         if draft_id:
             provider.email_delete_draft(draft_id)
-        pass

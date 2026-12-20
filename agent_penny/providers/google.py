@@ -106,7 +106,7 @@ class GoogleProvider:
             token_uri="https://oauth2.googleapis.com/token",
         )
 
-        self.toolset = ApprovalRequiredToolset(
+        self.toolset: ApprovalRequiredToolset = ApprovalRequiredToolset(
             FunctionToolset(
                 [
                     self.calendar_create_event,
@@ -121,7 +121,7 @@ class GoogleProvider:
                     self.email_create_draft,
                     self.email_update_draft,
                     self.email_delete_draft,
-                ]  # type: ignore[ty:invalid-argument-type]
+                ]
             ),
             approval_required_func=lambda ctx, tool_def, tool_args: (
                 tool_def.name
@@ -194,7 +194,7 @@ class GoogleProvider:
 
         for optional_field in ["description", "location"]:
             if event.get(optional_field):
-                calendar_event[optional_field] = event[optional_field]  # type: ignore[literal-required,ty:invalid-key]
+                calendar_event[optional_field] = event[optional_field]  # type: ignore[literal-required]
 
         return calendar_event
 
@@ -245,7 +245,7 @@ class GoogleProvider:
                 except HttpError as e:
                     if e.status_code == 404:
                         raise ModelRetry(f"Calendar not found: {calendar_id}")
-                    raise e
+                    raise
 
             logger.trace("Google calendar events", calendar_events=calendar_events)
 
@@ -281,7 +281,7 @@ class GoogleProvider:
 
             # As per https://developers.google.com/workspace/calendar/api/v3/reference/events/insert:
             # DTSTART and DTEND lines are not allowed in this field; event start and end times are specified in the start and end fields.
-            rule._dtstart = None  # type: ignore[attr-defined, ty:unresolved-attribute]
+            rule._dtstart = None  # type: ignore[attr-defined, ty:missing-attribute]
 
             return str(rule)
 
@@ -414,14 +414,14 @@ class GoogleProvider:
 
                     # TODO: Replace fallback with charset inference based on charset in payload
                     try:
-                        return "text/plain", decoded_bytes.decode()  # type: ignore[union-attr,ty:unresolved-attribute]
+                        return "text/plain", decoded_bytes.decode()  # type: ignore[union-attr, ty:missing-union-attribute]
                     except UnicodeDecodeError:
-                        return "text/plain", decoded_bytes.decode("latin-1")  # type: ignore[union-attr,ty:unresolved-attribute]
+                        return "text/plain", decoded_bytes.decode("latin-1")  # type: ignore[union-attr, ty:missing-union-attribute]
 
                 payload = text_part.get_payload()
                 if isinstance(payload, str):
                     return "text/plain", payload
-                return "text/plain", text_part.get_payload(decode=True).decode()  # type: ignore[union-attr,ty:unresolved-attribute]
+                return "text/plain", text_part.get_payload(decode=True).decode()  # type: ignore[union-attr, ty:missing-union-attribute]
 
             html_part = next(
                 (p for p in payloads if p.get_content_type() == "text/html"),
@@ -529,29 +529,29 @@ class GoogleProvider:
                     "Google message", message_id=message_metadata["id"], message=message
                 )
 
-                def get_header(name: str) -> str | None:
+                def get_header(message, name: str) -> str | None:
                     for header in message["payload"]["headers"]:
                         if header["name"].lower() == name:
                             return header["value"]
                     return None
 
-                def get_required_header(name: str) -> str:
-                    result = get_header(name)
+                def get_required_header(message, name: str) -> str:
+                    result = get_header(message, name)
                     if result is None:
                         raise ValueError(f"Message is missing {name} header: {message}")
                     return result
 
                 message_snippet: MailMessageSnippet = {
                     "id": message["id"],
-                    "subject": get_required_header("subject"),
-                    "from": get_required_header("from"),
+                    "subject": get_required_header(message, "subject"),
+                    "from": get_required_header(message, "from"),
                     "received": datetime.fromtimestamp(
                         int(message["internalDate"]) / 1000
                     ),
                     "snippet": message["snippet"],
                 }
 
-                if to := get_header("to"):
+                if to := get_header(message, "to"):
                     message_snippet["to"] = to
 
                 messages.append(message_snippet)

@@ -27,7 +27,7 @@ from .utils import init_chainlit_context
     ],
 )
 async def test_get_instructions(timezone: str, tmp_user_data):
-    import agent_penny.capabilities.date as date
+    from agent_penny.capabilities import date
     from agent_penny.capabilities.date import DateTimeCapability
 
     await init_chainlit_context()
@@ -77,7 +77,7 @@ async def test_get_instructions(timezone: str, tmp_user_data):
     ],
 )
 async def test_set_timezone_setting_invalid(timezone: str):
-    import agent_penny.capabilities.date as date
+    from agent_penny.capabilities import date
 
     await init_chainlit_context()
 

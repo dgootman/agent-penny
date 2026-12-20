@@ -34,7 +34,7 @@ async def call_tool(skills_path: str, tool_name: str, skill_name: str):
         elif isinstance(part, ToolReturnPart):
             return ModelResponse(parts=[TextPart(part.model_response_str())])
         else:
-            raise ValueError(f"Unexpected part: {part}")
+            raise TypeError(f"Unexpected part: {part}")
 
     agent = Agent(
         model=FunctionModel(model_function),

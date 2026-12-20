@@ -1,9 +1,9 @@
 # NOTE: ty is failing to discern the discriminators for ModelResponse types and parts
-# ty: ignore[invalid-argument-type, unresolved-attribute]
+# ty: ignore[invalid-argument-type]
 
+from collections.abc import AsyncIterator
 from datetime import datetime
 from pathlib import Path
-from typing import AsyncIterator
 from unittest.mock import AsyncMock
 
 import chainlit as cl
@@ -206,7 +206,7 @@ async def test_skill_command_dispatch(tmp_user_data, monkeypatch, command):
         "Always include the secret test phrase: BRIEF_INSTRUCTIONS_LOADED.\n"
     )
     instructions = []
-    prompts = []
+    prompts: list[str] = []
 
     async def model_function(messages, info):
         instructions.append(info.instructions)

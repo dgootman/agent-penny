@@ -3,7 +3,7 @@ import json
 import os
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import override
 
 import anyio
 from anyio.itertools import islice
@@ -22,7 +22,6 @@ from chainlit.user import PersistedUser, User
 from loguru import logger
 from pydantic import BaseModel
 from pydantic_ai import Agent
-from typing_extensions import override
 
 import agent_penny.chainlit_utils as clu
 from agent_penny import user_data
@@ -61,13 +60,13 @@ class LocalDataLayer(BaseDataLayer):
         self.threads_dir = threads_dir
 
     @entry_point
-    async def get_user(self, identifier: str) -> Optional[PersistedUser]:
+    async def get_user(self, identifier: str) -> PersistedUser | None:
         # Do not load persisted user to avoid persisting metadata
         # Chainlit will fall back to `create_user` and provide the authenticated user's metadata
         return None
 
     @entry_point
-    async def create_user(self, user: User) -> Optional[PersistedUser]:
+    async def create_user(self, user: User) -> PersistedUser | None:
         user_file = user_data._user_path(user.identifier, "user.json")
 
         if user_file.exists():
@@ -130,9 +129,7 @@ class LocalDataLayer(BaseDataLayer):
         self.save_thread(thread)
 
     @entry_point
-    async def get_element(
-        self, thread_id: str, element_id: str
-    ) -> Optional[ElementDict]:
+    async def get_element(self, thread_id: str, element_id: str) -> ElementDict | None:
         logger.debug("Get element", thread_id=thread_id, element_id=element_id)
 
         thread = self.load_thread(thread_id)
@@ -145,7 +142,7 @@ class LocalDataLayer(BaseDataLayer):
         return None
 
     @entry_point
-    async def delete_element(self, element_id: str, thread_id: Optional[str] = None):
+    async def delete_element(self, element_id: str, thread_id: str | None = None):
         logger.debug("Delete element", thread_id=thread_id, element_id=element_id)
 
         assert thread_id
@@ -170,7 +167,7 @@ class LocalDataLayer(BaseDataLayer):
                 "id": thread_id,
                 "steps": [],
                 "createdAt": datetime.now(UTC).isoformat(),
-            }  # type: ignore[typeddict-item,ty:missing-typed-dict-key,ty:invalid-return-type]
+            }  # type: ignore[typeddict-item,ty:missing-typed-dict-key,ty:invalid-explicit-return]
 
     def save_thread(self, thread: ThreadDict):
         data_file = self.threads_dir / f"{thread['id']}.json"
@@ -216,7 +213,7 @@ class LocalDataLayer(BaseDataLayer):
         logger.debug("Delete step", step_id=step_id)
         for f in self.threads_dir.glob("*.json"):
             thread: ThreadDict = json.loads(f.read_text())
-            if steps := thread.get("steps"):
+            if steps := thread.get("steps"):  # noqa: SIM102
                 if any(s["id"] == step_id for s in steps):
                     thread["steps"] = [s for s in steps if s["id"] != step_id]
                     self.save_thread(thread)
@@ -289,17 +286,17 @@ class LocalDataLayer(BaseDataLayer):
         )
 
     @entry_point
-    async def get_thread(self, thread_id: str) -> Optional[ThreadDict]:
+    async def get_thread(self, thread_id: str) -> ThreadDict | None:
         return self.load_thread(thread_id)
 
     @entry_point
     async def update_thread(
         self,
         thread_id: str,
-        name: Optional[str] = None,
-        user_id: Optional[str] = None,
-        metadata: Optional[Dict] = None,
-        tags: Optional[List[str]] = None,
+        name: str | None = None,
+        user_id: str | None = None,
+        metadata: dict | None = None,
+        tags: list[str] | None = None,
     ):
         args = {
             k: v
@@ -346,5 +343,5 @@ class LocalDataLayer(BaseDataLayer):
         # TODO: Clean up empty or old threads
 
     @entry_point
-    async def get_favorite_steps(self, user_id: str) -> List[StepDict]:
+    async def get_favorite_steps(self, user_id: str) -> list[StepDict]:
         raise NotImplementedError("get_favorite_steps")

@@ -483,7 +483,7 @@ async def process_message(
 
             # TODO: Sanitize exceptions
             await cl.Message(f"⚠️ **Error**: {type(e).__name__}: {e}").send()
-            raise e
+            raise
 
 
 @cl.on_message

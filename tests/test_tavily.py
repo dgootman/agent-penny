@@ -21,7 +21,7 @@ async def test_tavily():
 
     logger.debug("Results", results=results)
 
-    assert results
+    assert results is not None
     TypeAdapter(TavilySearchResponse).validate_python(results)
     assert results["query"] == query
     assert results["results"]

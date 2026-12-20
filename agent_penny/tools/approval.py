@@ -1,14 +1,16 @@
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from typing import Any, override
+from typing import Any, TypeVar, override
 
 import chainlit as cl
 from pydantic_ai import ModelRetry
-from pydantic_ai._run_context import AgentDepsT, RunContext
+from pydantic_ai._run_context import RunContext
 from pydantic_ai.tools import ToolDefinition
 from pydantic_ai.toolsets.abstract import ToolsetTool
 from pydantic_ai.toolsets.wrapper import WrapperToolset
+
+AgentDepsT = TypeVar("AgentDepsT")
 
 
 @dataclass

@@ -76,6 +76,7 @@ addopts = ["-v", "--durations=0", "--cov=app", "--cov=agent_penny"]
 env_files = [".env", ".test.env"]
 
 [tool.ruff.lint]
+ignore = ["BLE001"]
 extend-select = [
     # isort
     "I",

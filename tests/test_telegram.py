@@ -15,11 +15,13 @@ pytestmark = pytest.mark.skipif(
     [
         ("HTML test: plain text smoke test.", ParseMode.HTML),
         (
-            "HTML test with add-on features: <b>bold</b>, <i>italic</i>, "
-            "<u>underline</u>, <s>strike</s>, <code>code</code>, "
-            'and <a href="https://example.com">link</a>.\n'
-            "<tg-spoiler>classified test payload</tg-spoiler>\n"
-            "Image: https://picsum.photos/seed/agent-penny-telegram-html/640/360",
+            (
+                "HTML test with add-on features: <b>bold</b>, <i>italic</i>, "
+                "<u>underline</u>, <s>strike</s>, <code>code</code>, "
+                'and <a href="https://example.com">link</a>.\n'
+                "<tg-spoiler>classified test payload</tg-spoiler>\n"
+                "Image: https://picsum.photos/seed/agent-penny-telegram-html/640/360"
+            ),
             ParseMode.HTML,
         ),
         (
@@ -27,11 +29,13 @@ pytestmark = pytest.mark.skipif(
             ParseMode.MARKDOWN_V2,
         ),
         (
-            "MarkdownV2 test with add\\-on features: *bold*, _italic_, "
-            "__underline__, ~strike~, `code`, and "
-            "[link](https://example.com)\\.\n"
-            "||classified test payload||\n"
-            "Image: https://picsum\\.photos/seed/agent\\-penny\\-telegram\\-markdown/640/360",
+            (
+                "MarkdownV2 test with add\\-on features: *bold*, _italic_, "
+                "__underline__, ~strike~, `code`, and "
+                "[link](https://example.com)\\.\n"
+                "||classified test payload||\n"
+                "Image: https://picsum\\.photos/seed/agent\\-penny\\-telegram\\-markdown/640/360"
+            ),
             ParseMode.MARKDOWN_V2,
         ),
     ],

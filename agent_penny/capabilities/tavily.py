@@ -35,4 +35,4 @@ class TavilyCapability(AbstractCapability[Any]):
 
     async def tavily_search(self, query: str) -> TavilySearchResponse:
         """Execute a search query using Tavily Search."""
-        return await self.client.search(query)  # ty: ignore[invalid-return-type]
+        return await self.client.search(query)  # ty: ignore[invalid-explicit-return]
