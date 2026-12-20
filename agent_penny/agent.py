@@ -6,6 +6,7 @@ from loguru import logger
 from pydantic_ai import AbstractToolset, Agent, Tool
 from pydantic_ai.capabilities import AbstractCapability, PrefixTools
 from pydantic_ai.models import Model
+from pydantic_ai.workspaces import LocalWorkspaceBackend
 from pydantic_ai_harness import ExaSearch
 from pydantic_ai_harness.memory import FileStore, Memory
 
@@ -46,12 +47,17 @@ def create() -> Agent:
 
     model = resolve_model(model)
 
+    memory_path = user_data.path(".agent-memory")
     capabilities: list[AbstractCapability] = [
         CompactionCapability(),
         DateTimeCapability(),
         GoogleMapsCapability(),
         ImageGenerationCapability(),
-        Memory(FileStore(user_data.path(".agent-memory"))),
+        Memory(
+            FileStore(
+                memory_path.name, workspace=LocalWorkspaceBackend(memory_path.parent)
+            )
+        ),
         SchedulingCapability(),
         SkillsCapability(),
         TelegramCapability(),

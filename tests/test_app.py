@@ -154,7 +154,7 @@ async def test_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert response.parts[1].tool_name == "current_time"
 
     request = requests.pop(0)
-    assert len(request.parts) == 3
+    assert len(request.parts) == 2
     assert request.parts[0].part_kind == "tool-return"
     assert request.parts[0].tool_name == "read_memory"
     assert request.parts[0].content == "You are a test agent."
@@ -169,7 +169,7 @@ async def test_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert response.parts[0].tool_name == "write_memory"
 
     request = requests.pop(0)
-    assert len(request.parts) == 2
+    assert len(request.parts) == 1
     assert request.parts[0].part_kind == "tool-return"
     assert request.parts[0].tool_name == "write_memory"
     assert isinstance(request.parts[0].content, dict)
