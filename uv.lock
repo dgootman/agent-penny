@@ -82,7 +82,7 @@ requires-dist = [
     { name = "apscheduler", specifier = ">=3.11.2" },
     { name = "av", specifier = ">=16.1.0" },
     { name = "bidict", specifier = ">=0.23.1" },
-    { name = "chainlit-community", specifier = ">=3.0.0rc1" },
+    { name = "chainlit-community", specifier = ">=3.1.0" },
     { name = "en-core-web-sm", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
     { name = "fake-useragent", specifier = ">=2.2.0" },
     { name = "faster-whisper", specifier = ">=1.2.1" },
@@ -607,7 +607,7 @@ wheels = [
 
 [[package]]
 name = "chainlit-community"
-version = "3.0.0rc1"
+version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiofiles" },
@@ -634,9 +634,9 @@ dependencies = [
     { name = "uvicorn" },
     { name = "watchfiles" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d4/1c/00078b206f0fa7268d5df2f3ca6f4a67021e6eb8f502293effd394fef90d/chainlit_community-3.0.0rc1.tar.gz", hash = "sha256:a3b3714c83e9b4b5037b3e9e19c7b792a39d04e27e3a0f3c61a41bdd75ef1070", size = 11303274, upload-time = "2026-11-23T17:10:27.832Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/5d/17a5017996eaeb25eb41488812923b43e5f8900040e6a82d3e57027c57f7/chainlit_community-3.1.0.tar.gz", hash = "sha256:0b5795d9ef99c87e8759409b4f65bf9cdb7dafc35ebda452a2dbf164444d69ad", size = 11891525, upload-time = "2026-12-09T16:13:12.74Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c0/2e/2dfda11c61e905bbab144755f5ac3e39949588965f88ab10c37e1bbd5abe/chainlit_community-3.0.0rc1-py3-none-any.whl", hash = "sha256:06f7158831ea6430b5bea0b4acdf7e6551d1f24018cbdccbc234237d8b409d13", size = 11361012, upload-time = "2026-11-23T17:10:25.306Z" },
+    { url = "https://files.pythonhosted.org/packages/72/d0/80a94544d9b10a493d8d2b5446bb68bb973d5f90c4cb96e3e16777c516bc/chainlit_community-3.1.0-py3-none-any.whl", hash = "sha256:3d2ed5ffedd6e86d266b054de67763d2415c879e81de464586ad95a1188517fe", size = 11922197, upload-time = "2026-12-09T16:13:10.09Z" },
 ]
 
 [[package]]
