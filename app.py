@@ -23,7 +23,6 @@ from pydantic_ai import (
     ModelResponse,
     ModelSettings,
     PartEndEvent,
-    RetryPromptPart,
     TextPart,
     ToolCallEvent,
     ToolResultEvent,
@@ -469,11 +468,13 @@ async def process_message(
                     elif isinstance(event, ToolResultEvent):
                         step = steps.pop(event.tool_call_id)
 
-                        if isinstance(event.part, ToolReturnPart):
+                        assert isinstance(event.part, ToolReturnPart)
+
+                        if event.part.outcome == "success":
                             step.output = {"output": event.part.model_response_object()}
-                        elif isinstance(event.part, RetryPromptPart):
+                        else:
                             step.is_error = True
-                            step.output = {"error": event.part.model_response()}
+                            step.output = {"error": event.part.model_response_object()}
 
                         await step.__aexit__(None, None, None)
 

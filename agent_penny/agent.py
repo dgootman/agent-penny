@@ -8,7 +8,7 @@ from pydantic_ai.capabilities import AbstractCapability, PrefixTools
 from pydantic_ai.models import Model
 from pydantic_ai.workspaces import LocalWorkspaceBackend
 from pydantic_ai_harness import ExaSearch
-from pydantic_ai_harness.memory import FileStore, Memory
+from pydantic_ai_harness.memory import FileMemoryStore, Memory
 
 from agent_penny import user_data
 from agent_penny.available_models import resolve_model
@@ -54,7 +54,7 @@ def create() -> Agent:
         GoogleMapsCapability(),
         ImageGenerationCapability(),
         Memory(
-            FileStore(
+            FileMemoryStore(
                 memory_path.name, workspace=LocalWorkspaceBackend(memory_path.parent)
             )
         ),
